@@ -4,8 +4,6 @@ Prototipe interaktif **Dasbor SAKSI**, lampiran esai gagasan *SAKSI, Mencatat Ar
 
 > ⚠️ **Prototipe simulasi.** Ini bukan aplikasi atau data resmi Bank Indonesia, OJK, maupun DJP. Semua angka pekanan adalah ilustrasi. Satu-satunya data nyata adalah grafik bulanan 2025 di halaman publik, hasil olahan penulis atas estimasi Reuter (2026b).
 
-**Coba langsung:** [tautan prototipe](https://claude.ai/artifact/YVn5MwHmQHCLxTuEhe1kbY) · dapat dibuka di peramban ponsel tanpa unduhan.
-
 ## Latar belakang
 
 Sepanjang 2026, Bank Indonesia memperketat batas pembelian dolar tanpa dokumen dasar di bank. Namun penduduk punya jalur lain untuk memperoleh "dolar digital", yaitu membeli *stablecoin* seperti USDT dengan rupiah di pedagang aset kripto. Pembelian ini tidak dihitung dalam batas valas dan tidak dilaporkan sebagai transaksi devisa. Akibatnya, ketika investor asing keluar dari bursa menjelang keputusan reklasifikasi MSCI (paling lambat 30 Juni 2027), arus keluar dari tabungan penduduk lewat *stablecoin* tidak terlihat di statistik mana pun.
@@ -39,34 +37,8 @@ Tersedia tiga skenario simulasi: **Tenang**, **Asing keluar**, dan **Dua jalur**
 - Sel dengan jumlah pengguna terlalu sedikit disembunyikan.
 - Prototipe ini tidak mengirim data ke mana pun. Semua berjalan di peramban pengunjung.
 
-## Struktur berkas
-
-```
-prototipe-SAKSI/
-├── index.html   # seluruh prototipe dalam satu berkas (HTML, CSS, JavaScript murni)
-├── buat-qr.py   # pembuat kode QR menuju tautan prototipe
-└── README.md
-```
-
 ## Menjalankan
 
 Tidak perlu instalasi atau proses *build*. Buka `index.html` di peramban mana pun. Satu-satunya sumber luar adalah font Plus Jakarta Sans dari Google Fonts.
 
 Untuk menerbitkannya lewat **GitHub Pages**, buka *Settings → Pages*, pilih cabang `main` dan folder root, lalu simpan.
-
-## Membuat kode QR
-
-```bash
-pip install qrcode pillow
-python3 buat-qr.py <url-prototipe> qr-prototipe-SAKSI.png
-```
-
-Buat ulang QR setiap kali tautan prototipe berubah, misalnya setelah pindah ke GitHub Pages.
-
-## Rujukan data
-
-Reuter, M. (2026b). *Estimated stablecoin flows and holdings, 2018–2025* (Data set). International Monetary Fund. https://www.imf.org/en/publications/wp/issues/2026/10/02/international-stablecoin-flows-capital-controls-and-currency-crises-579853
-
-## Lisensi
-
-Dibuat untuk keperluan lomba esai GENWRITE 2026. Hak cipta pada penulis.
