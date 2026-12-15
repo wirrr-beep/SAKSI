@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe Dasbor SAKSI</title>
+<meta name="claude:search" content="Prototipe interaktif Dasbor SAKSI, aplikasi pelaporan arus stablecoin dolar oleh pedagang aset kripto sebagai lalu lintas devisa. Pengunjung memilih peran (publik, analis bank sentral, pelapor, pengawas, petugas pajak) lalu mencoba dasbor sinyal arus bersih mingguan, formulir laporan dengan validasi, rekonsiliasi, dan statistik publik. Tampilan putih dengan blok hijau zamrud dan merah muda, ramah ponsel. Semua angka pekanan adalah simulasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f4,#0a1411);--card:light-dark(#fff,#13211c);--ink:light-dark(#13221c,#e8f2ed);--mute:light-dark(#66766f,#95aaa1);--em:#12a36d;--emd:light-dark(#0b7d52,#4fdca5);--soft:light-dark(#dff3ea,#16372a);--warn:light-dark(#e2453a,#ff7a6e);--pk:light-dark(#ffe6e2,#3a211e);--line:light-dark(#e3eae7,#22362e);--deep:#0f3d2e;--onem:#fff;--sh:0 1px 2px rgba(10,40,28,.05),0 10px 30px rgba(10,40,28,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+@media(min-width:861px){body{padding-bottom:0}}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0 0 .4em;letter-spacing:-.02em}
+h1{font-size:clamp(28px,5.4vw,46px)}h2{font-size:clamp(21px,3.2vw,28px)}h3{font-size:18px;line-height:1.25}
+p{margin:.3em 0 .8em;max-width:68ch}
+a{color:var(--emd)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.sim{background:var(--soft);color:var(--ink);font-size:13px;padding:7px 0;text-align:center}
+header{position:sticky;top:0;z-index:5;background:var(--bg)}
+.top{display:flex;align-items:center;gap:14px;padding:12px 0}
+.logo{font-weight:800;font-size:21px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.logo i{display:grid;place-items:center;width:34px;height:34px;background:var(--em);border-radius:11px;color:#fff;font-style:normal;font-size:17px}
+.top small{color:var(--mute);font-size:13px;display:none}
+@media(min-width:600px){.top small{display:block}}
+.navx{display:flex;gap:4px;margin-left:auto}
+.navx a{display:flex;align-items:center;gap:7px;padding:9px 14px;min-height:44px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px}
+.navx a svg{width:20px;height:20px;flex:none}
+.navx a.on{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){.navx{position:fixed;left:10px;right:10px;bottom:10px;margin:0;background:var(--card);box-shadow:0 8px 30px rgba(0,0,0,.18);border-radius:22px;padding:6px;justify-content:space-between;z-index:8}
+ .navx a{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;border-radius:16px;min-height:54px;justify-content:center}
+ .navx a.on{background:var(--soft);color:var(--emd)}}
+.sub{display:flex;gap:6px;overflow-x:auto;margin:14px 0 14px;scrollbar-width:none;background:var(--card);padding:5px;border-radius:999px;box-shadow:var(--sh);width:max-content;max-width:100%}
+.sub a{flex:none;padding:8px 14px;min-height:40px;display:flex;align-items:center;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px}
+.sub a.on{background:var(--em);color:#fff}
+section[data-v]{display:none;padding:18px 0 48px}
+section[data-v].show{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.band{background:var(--deep);color:#fff;padding:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:24px;overflow:hidden;background:var(--card);box-shadow:var(--sh)}
+.hero>div{padding:22px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.home{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch}
+@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}}
+.gcard{background:var(--deep);color:#fff;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.gcard.al{background:#5a1d18}
+.gcard .lbl{color:#cfe7dc}
+#gauge{width:min(100%,340px);margin:4px auto 0;display:block}
+#gauge text{font-family:inherit}
+.gcard .seg{background:rgba(255,255,255,.1);border-color:transparent;align-self:center}
+.gcard .seg button{color:#fff}.gcard .seg button.on{background:#fff;color:var(--deep)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.card.blk{background:var(--deep);color:#fff}
+.card.blk .lbl{color:#cfe7dc}
+.role{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);border-radius:22px;padding:16px;background:var(--card);box-shadow:var(--sh);transition:transform .15s}
+.role:hover,.role:focus-visible{transform:translateY(-2px)}
+.role .ic{flex:none;width:48px;height:48px;border-radius:16px;background:var(--soft);color:var(--emd);display:grid;place-items:center}
+.role .ic svg{width:24px;height:24px}
+.role b{display:block;font-size:17px}
+.role span{color:var(--mute);font-size:14px}
+.kpi{font-size:clamp(26px,4.4vw,38px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.lbl{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.ok{background:var(--soft);color:var(--emd)}
+.wa{background:var(--warn);color:#fff}
+.nt{background:var(--line);color:var(--mute)}
+.lt{background:var(--pk);color:var(--warn)}
+.sig{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sig .big{font-size:clamp(32px,6vw,52px);font-weight:800;line-height:1}
+svg.ch{width:100%;height:240px;display:block}
+svg.ch.sm{height:170px}
+svg text{font:12px "Plus Jakarta Sans",sans-serif;fill:var(--mute)}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;box-shadow:var(--sh);flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+a.b{text-decoration:none}
+button.b,label.b,a.b{font:inherit;font-weight:700;border:0;background:var(--ink);color:var(--bg);padding:11px 18px;min-height:44px;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.b.alt,label.b.alt{background:var(--soft);color:var(--emd)}
+button.b.em,a.b.em{background:var(--em);color:#fff}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.b:focus-within{outline:3px solid var(--em);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
+textarea{width:100%;min-height:80px}
+input[type=range]{padding:0;border:0;accent-color:var(--em);width:min(100%,320px);background:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.form td{padding:4px}
+.form input,.form select{width:100%;min-height:38px;padding:6px;font-size:15px}
+.form input.err{border-color:var(--warn);background:var(--pk)}
+.form{min-width:1080px}
+.bars .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--em);border-radius:99px}
+.bars .t i.p{background:var(--warn)}
+.bars .t i.k{background:var(--mute)}
+.msg{list-style:none;padding:0;margin:8px 0}
+.msg li{padding:10px 12px;border-radius:12px;margin:6px 0;font-size:14px}
+.msg .e{background:var(--warn);color:#fff}.msg .w{background:var(--pk);color:var(--ink)}.msg .o{background:var(--soft);color:var(--emd);font-weight:700}
+.log{font-size:14px;margin:0;padding-left:18px}
+.note{font-size:13px;color:var(--mute)}
+.pk-box{background:var(--pk);color:var(--ink);border-radius:18px;padding:14px 16px;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.steps div{padding:18px;background:var(--card);border-radius:22px;box-shadow:var(--sh)}
+.steps b{display:block;margin-bottom:4px}
+.steps .d{font-size:14px;color:var(--mute)}
+.steps .num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--emd);font-weight:800;margin-bottom:10px;padding:0;box-shadow:none}
+.steps .now{background:var(--deep);color:#fff}.steps .now .d{color:#cfe7dc}
+.dots{display:flex;gap:5px}.dots i{width:18px;height:18px;border-radius:6px;display:block}
+.pakd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.pakd button{font:inherit;text-align:left;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink);border-radius:16px;padding:12px;min-height:44px;cursor:pointer}
+.pakd button b{display:block;margin-bottom:4px}
+details.card summary{cursor:pointer;font-weight:800;font-size:17px;min-height:28px;list-style-position:outside}
+.gl dt{font-weight:700;margin-top:8px}.gl dd{margin:0;color:var(--mute)}
+.t3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:600px){.t3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t3>:last-child{grid-column:1/-1}.t3 .kpi{font-size:26px}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+@media(min-width:861px){.toast{bottom:24px}}
+.toast.on{opacity:1}
+footer{padding:10px 0 30px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.hero>div{padding:18px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="sim"><div class="wrap">Prototipe simulasi untuk lampiran esai · angka ilustrasi, bukan data atau aplikasi resmi BI, OJK, maupun DJP</div></div>
+<header><div class="wrap"><div class="top"><a class="logo" href="#beranda"><i>S</i>SAKSI</a><small>Statistik Arus Kripto dan Stablecoin Indonesia</small>
+  <nav class="navx" id="nav" aria-label="Menu utama"><a href="#beranda" data-r="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></a><a href="#bi" data-r="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dasbor</span></a><a href="#pakd" data-r="pakd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span>Lapor</span></a><a href="#ojk" data-r="ojk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>OJK</span></a><a href="#djp" data-r="djp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg><span>Pajak</span></a><a href="#publik" data-r="publik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Publik</span></a></nav>
+</div></div></header>
+
+<main class="wrap">
+
+<!-- BERANDA -->
+<section data-v="beranda">
+  <p class="lbl" style="margin:0">Kabar pekan <span class="wkLbl"></span></p>
+  <h1>Halo! Ini kabar dolar digital pekan ini.</h1>
+  <div class="home">
+    <div class="gcard" id="gcard">
+      <div class="lbl">Pembelian dolar digital bersih oleh penduduk</div>
+      <svg id="gauge" viewBox="0 0 240 140" role="img" aria-label="Meteran pembelian bersih terhadap batas wajar"></svg>
+      <div id="homeSig"></div>
+      <div class="lbl" style="text-align:center;margin-top:8px">Coba skenario lain</div>
+      <div class="seg scen"></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <h3>Apa itu SAKSI?</h3>
+      <p>Banyak warga membeli <i>stablecoin</i>, yaitu dolar dalam bentuk aset kripto, lewat aplikasi kripto berizin. SAKSI mencatat arus itu tiap pekan supaya Bank Indonesia bisa melihat tekanan pada rupiah lebih awal. Tanpa larangan baru dan tanpa data pribadi.</p>
+      <div class="lbl">12 pekan terakhir, juta US$</div>
+      <svg class="ch sm" id="homeCh" aria-label="Arus bersih mingguan 12 pekan terakhir"></svg>
+      <div class="row" style="margin-top:auto"><a class="b em" href="#bi">Buka dasbor</a><a class="b alt" href="#pakd" style="background:var(--soft);color:var(--emd)">Coba melapor</a></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:30px">Cara kerjanya</h2>
+  <div class="steps">
+    <div><span class="num">1</span><b>Aplikasi kripto melapor</b><span class="d">28 pedagang kripto berizin OJK mengirim ringkasan transaksi dolar digital tiap pekan.</span></div>
+    <div><span class="num">2</span><b>BI membaca sinyal</b><span class="d">Bila pembelian bersih melewati batas wajar, status berubah jadi waspada.</span></div>
+    <div><span class="num">3</span><b>Publik melihat hasilnya</b><span class="d">Statistik terbit tiap bulan, hanya angka gabungan.</span></div>
+  </div>
+
+  <h2 style="margin-top:30px">Coba dari sisi</h2>
+  <div class="grid">
+    <a class="role" href="#bi"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Bank Indonesia</b><span>Sinyal mingguan dan laporan bulanan</span></span></a>
+    <a class="role" href="#pakd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span><span><b>Aplikasi kripto</b><span>Isi dan kirim laporan pekanan</span></span></a>
+    <a class="role" href="#ojk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>OJK</b><span>Siapa yang sudah dan belum melapor</span></span></a>
+    <a class="role" href="#djp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg></span><span><b>Ditjen Pajak</b><span>Kirim data pembanding tahunan</span></span></a>
+    <a class="role" href="#publik"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span><b>Publik</b><span>Statistik yang sudah terbit</span></span></a>
+  </div>
+</section>
+
+<!-- BI -->
+<section data-v="bi">
+  <h1>Dasbor sinyal rupiah</h1>
+  <div class="sub" id="biSub">
+    <a href="#bi" data-s="bi">Ringkasan</a>
+    <a href="#bi-rincian" data-s="bi-rincian">Ke mana dananya</a>
+    <a href="#bi-dua-jalur" data-s="bi-dua-jalur">Asing vs penduduk</a>
+    <a href="#bi-rekonsiliasi" data-s="bi-rekonsiliasi">Cek silang data</a>
+    <a href="#bi-statistik" data-s="bi-statistik">Laporan bulanan</a>
+  </div>
+
+  <div data-p="bi">
+    <div class="card blk" id="sigCard"></div>
+    <div class="row"><span class="lbl">Coba skenario</span><div class="seg scen"></div></div>
+    <div class="grid t3">
+      <div class="card"><div class="lbl">Pembelian bersih pekan ini</div><div class="kpi" id="nowK"></div></div>
+      <div class="card"><div class="lbl">Batas wajar</div><div class="kpi" id="thK"></div></div>
+      <div class="card"><div class="lbl">Investor asing jual saham</div><div class="kpi" id="fxK"></div><div class="lbl" id="fxS"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Dolar digital yang dibeli penduduk, bersih per pekan</h3>
+      <svg class="ch" id="biCh" aria-label="Grafik batang pembelian bersih stablecoin per pekan dengan garis batas wajar"></svg>
+      <div class="note">Juta US$, 52 pekan. Merah = melewati batas wajar. Ketuk batang untuk rinciannya di bawah.</div>
+    </div>
+    <details class="card" style="margin-top:14px"><summary>Rincian untuk analis</summary>
+      <div class="grid" style="margin-top:12px">
+        <div><div class="lbl">Komposisi pekan <span id="selWk"></span>, juta US$</div><div class="bars" id="comp"></div></div>
+        <div><div class="lbl">Selisih harga USDT terhadap kurs JISDOR, %, 60 hari (indikator uji)</div><svg class="ch sm" id="premCh" aria-label="Grafik garis premi USDT"></svg></div>
+      </div>
+      <p class="note">Laporan masuk pekan ini: <b id="cmpK"></b>. Pembelian bersih = beli dikurangi jual terhadap rupiah, ditambah kiriman ke luar negeri dikurangi kiriman masuk.</p>
+      <div class="row"><label for="kR">Kepekaan batas k = <b id="kV"></b></label><input type="range" id="kR" min="1.5" max="3" step="0.1" value="2"><span>Batas <b id="thV"></b> juta US$</span><span class="lbl" id="hitV"></span></div>
+      <div class="row"><button class="b alt" id="saveTh">Simpan batas</button><button class="b" id="confirmSig">Catat untuk rapat</button></div>
+      <ol class="log" id="thLog"></ol>
+      <p class="note">Aplikasi tidak memicu intervensi otomatis. Keputusan tetap di rapat BI.</p>
+    </details>
+    <details class="card" style="margin-top:14px"><summary>Istilah singkat</summary>
+      <dl class="gl"><dt>Stablecoin</dt><dd>Aset kripto yang nilainya dipatok ke dolar AS, misalnya USDT.</dd><dt>PAKD</dt><dd>Pedagang aset kripto berizin OJK, yaitu aplikasi jual beli kripto di Indonesia.</dd><dt>Batas wajar</dt><dd>Angka yang biasanya tidak terlampaui. Di atasnya, status berubah jadi waspada.</dd><dt>Lalu lintas devisa</dt><dd>Laporan perpindahan dana antara Indonesia dan luar negeri ke BI.</dd></dl>
+    </details>
+  </div>
+
+  <div data-p="bi-rincian">
+    <p>Rincian arus pekan <b class="wkLbl"></b> untuk seluruh PAKD. Sel dengan kurang dari 10 pengguna unik disembunyikan.</p>
+    <div class="grid">
+      <div class="card"><h3>Menurut jenis stablecoin</h3><div class="bars" id="rcCoin"></div></div>
+      <div class="card"><h3>Penarikan menurut tujuan</h3><div class="bars" id="rcDest"></div><p class="note">Tujuan untuk transfer US$1.000 ke atas dibaca dari alamat dompet yang direkam menurut travel rule.</p></div>
+      <div class="card"><h3>Menurut kelompok nilai</h3><div class="bars" id="rcVal"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Tabel silang tujuan × kelompok nilai (jumlah pengguna unik)</h3><div class="scroll"><table id="rcTbl"></table></div></div>
+  </div>
+
+  <div data-p="bi-dua-jalur">
+    <p>Jual bersih asing di bursa saham berdampingan dengan arus bersih stablecoin penduduk pada pekan yang sama. Bila keduanya melewati ambang, tekanan datang dari dua jalur.</p>
+    <div class="row"><span class="lbl">Skenario simulasi</span><div class="seg scen"></div></div>
+    <div class="card"><div class="scroll"><table id="twoTbl"></table></div></div>
+    <div class="pk-box" style="margin-top:14px" id="twoVerdict"></div>
+  </div>
+
+  <div data-p="bi-rekonsiliasi">
+    <p>Laporan PAKD dibandingkan dengan agregat CARF dari DJP dan estimasi rantai blok. Tahun data 2026, miliar US$.</p>
+    <div id="recon"></div>
+  </div>
+
+  <div data-p="bi-statistik">
+    <p>Draf statistik bulanan <b>April 2027</b> (simulasi tahap statistik pertama). Setelah diperiksa, analis menyetujui terbit ke halaman publik.</p>
+    <div class="card"><div class="scroll"><table class="stack" id="drTbl"></table></div></div>
+    <div class="card" style="margin-top:14px">
+      <label class="row"><input type="checkbox" id="ck1"> Metodologi dan catatan cakupan sudah diperiksa</label>
+      <label class="row"><input type="checkbox" id="ck2"> Rekonsiliasi tiga lapis sudah diperiksa</label>
+      <label class="row"><input type="checkbox" id="ck3"> Sel kecil sudah disembunyikan</label>
+      <div class="row"><button class="b em" id="pubBtn" disabled>Setujui terbit</button><span class="lbl" id="pubSt"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAKD -->
+<section data-v="pakd">
+  <h1>Portal pelapor PAKD</h1>
+  <p class="lbl">Masuk sebagai <b>PAKD-07</b> (nama pelapor disamarkan). Petugas hanya melihat laporan miliknya sendiri.</p>
+  <div class="grid">
+    <div class="card blk"><div class="lbl">Periode berjalan</div><div class="kpi" style="font-size:28px">7–13 Des 2026</div><div class="lbl" style="margin-top:6px">Tenggat Rabu, 16 Des 2026 pukul 23.59 WIB</div><div style="margin-top:10px" id="curSt"></div></div>
+    <div class="card"><div class="lbl">Status empat pekan terakhir</div><table id="p1Tbl"></table></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Kirim laporan mingguan</h3>
+    <p class="note">Satu baris = satu kombinasi kategori. Nilai dalam ribu US$; nilai rupiah dalam juta Rp, hanya untuk beli dan jual terhadap rupiah. Bisa juga lewat antarmuka pemrograman atau unggah CSV.</p>
+    <div class="row">
+      <button class="b alt" id="fillOk">Isi contoh benar</button>
+      <button class="b alt" id="fillBad">Isi contoh bergalat</button>
+      <label class="b alt">Unggah CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+      <button class="b alt" id="copyTpl">Salin templat CSV</button>
+      <button class="b alt" id="addRow">Tambah baris</button>
+    </div>
+    <div class="scroll"><table class="form" id="frm"></table></div>
+    <div class="row"><button class="b" id="valBtn">Validasi</button><button class="b em" id="sendBtn" disabled>Kirim laporan</button></div>
+    <div id="preview"></div>
+    <ul class="msg" id="valOut"></ul>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Umpan balik rekonsiliasi</h3>
+    <div id="p4"></div>
+  </div>
+</section>
+
+<!-- OJK -->
+<section data-v="ojk">
+  <h1>Kepatuhan pelaporan</h1>
+  <div class="row"><div class="seg" id="ojkPer"><button data-p="0" class="on">30 Nov–6 Des (ditutup)</button><button data-p="1">7–13 Des (berjalan)</button></div></div>
+  <div class="row" id="ojkSum"></div>
+  <div class="pakd" id="ojkGrid"></div>
+  <div class="card" style="margin-top:14px" id="ojkProf"><p class="note">Pilih satu PAKD untuk melihat profil pelaporan.</p></div>
+</section>
+
+<!-- DJP -->
+<section data-v="djp">
+  <h1>Unggah agregat CARF</h1>
+  <p>Agregat tahunan laporan Crypto-Asset Reporting Framework dibagikan ke BI melalui nota kesepahaman. Hanya angka agregat, tanpa data wajib pajak perorangan. Laporan CARF tahun data 2026 paling lambat 30 April 2027, jadi unggahan di bawah adalah simulasi Mei 2027.</p>
+  <div class="card">
+    <div class="scroll"><table id="carfTbl"></table></div>
+    <div class="row"><button class="b em" id="carfBtn">Unggah agregat tahun data 2026 (simulasi)</button><span class="lbl" id="carfSt"></span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Riwayat unggahan</h3><ol class="log" id="carfLog"><li>Belum ada unggahan.</li></ol></div>
+</section>
+
+<!-- PUBLIK -->
+<section data-v="publik">
+  <h1>Statistik arus stablecoin Indonesia</h1>
+  <div id="relBox"></div>
+  <div class="g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Arus masuk bersih stablecoin ke penduduk, 2025</h3>
+      <div class="lbl">Juta US$ per bulan. Total 2025 sekitar US$1,39 miliar, positif setiap bulan.</div>
+      <svg class="ch" id="pubCh" aria-label="Grafik batang arus bersih bulanan 2025"></svg>
+      <p class="note">Data pembanding yang tersedia hari ini, yaitu estimasi rantai blok olahan penulis atas Reuter (2026b), dataset IMF. Bukan statistik resmi. Statistik SAKSI akan menggantikannya.</p>
+      <button class="b alt" id="cpCsv">Salin tabel sebagai CSV</button>
+    </div>
+    <div class="card">
+      <h3>Metodologi singkat</h3>
+      <ul style="padding-left:18px;margin:0;font-size:15px">
+        <li>Pelapor: 28 PAKD berizin OJK, laporan agregat mingguan.</li>
+        <li>Dicocokkan dengan agregat CARF dari DJP dan estimasi rantai blok.</li>
+        <li>Sebelum data CARF lintas negara tersedia (pertukaran dengan 53 yurisdiksi mulai September 2027), angka disebut statistik arus PAKD, belum statistik nasional.</li>
+        <li>Sel dengan kurang dari 10 pengguna disembunyikan.</li>
+      </ul>
+    </div>
+  </div>
+  <h2 style="margin-top:28px">Jadwal penerapan</h2>
+  <div class="steps">
+    <div><b>Penetapan</b><span class="d">Jan–Mar 2027. Ketentuan pelapor LLD, nota kesepahaman BI, OJK, DJP</span></div>
+    <div class="now"><b>Statistik pertama</b><span class="d">Apr–Mei 2027. Terbit sebelum keputusan MSCI 30 Juni 2027</span></div>
+    <div><b>Rutin</b><span class="d">Jun 2027–2028. Statistik bulanan, arus bersih mingguan, uji premi</span></div>
+    <div><b>Integrasi</b><span class="d">2028. Masuk SEKI, lalu pos stablecoin neraca pembayaran BPM7</span></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Prototipe Dasbor SAKSI, lampiran esai gagasan untuk GENWRITE 2026. Data simulasi kecuali grafik 2025 di halaman publik (estimasi Reuter, 2026b, olahan penulis). Tidak ada data yang dikirim ke mana pun; semua berjalan di peramban Anda.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=(n,d=0)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dl=d=>d.getDate()+' '+MON[d.getMonth()];
+const nowStamp=()=>{const d=new Date();return d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+
+/* ---------- data simulasi ---------- */
+let seed=20261214;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gs=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return (u-3)/0.7071};
+const W=[];const last=new Date(2026,10,30);
+for(let i=51;i>=0;i--){const d=new Date(last);d.setDate(d.getDate()-7*i);W.push(d)}
+const wkTxt=i=>{const a=W[i],b=new Date(a);b.setDate(b.getDate()+6);return dl(a)+'–'+dl(b)};
+const baseNet=W.map((d,i)=>Math.round(24+i*0.12+11*gs()));
+baseNet[18]=58;baseNet[19]=49; // lonjakan siklus harga kripto (ilustrasi)
+const baseFx=W.map(()=>Math.round(95+35*gs()));
+const buyB=W.map(()=>Math.round(520+70*gs())),outB=W.map(()=>Math.round(160+25*gs()));
+const SC={
+  tenang:{lbl:'Tenang',net:[27,31,25,30],fx:[60,82,74,90]},
+  asing:{lbl:'Asing keluar',net:[29,33,30,34],fx:[185,240,310,290]},
+  dua:{lbl:'Dua jalur',net:[49,72,97,118],fx:[185,240,310,290]}
+};
+const S={sc:'dua',k:2,sel:51,thLog:[],pakdSent:false,carf:false,pub:false,claims:[]};
+const net=()=>baseNet.slice(0,48).concat(SC[S.sc].net);
+const fx=()=>baseFx.slice(0,48).concat(SC[S.sc].fx);
+const calib=baseNet.slice(0,44),mu=calib.reduce((a,b)=>a+b,0)/44,sd=Math.sqrt(calib.reduce((a,b)=>a+(b-mu)**2,0)/43);
+const th=()=>Math.round(mu+S.k*sd);
+const FXTH=200;
+const comp=i=>{const n=net()[i],rn=Math.round(n*0.68),cn=n-rn,buy=buyB[i]+Math.max(0,rn),sell=buy-rn,out=outB[i]+Math.max(0,cn),inn=out-cn;return {buy,sell,out,inn,n}};
+const prem=()=>{seed=99;const a=[];for(let i=0;i<60;i++){let v=0.06+0.03*gs();if(S.sc==='dua'&&i>45)v+=(i-45)*0.012;a.push(Math.max(-0.05,+v.toFixed(3)))}return a};
+
+/* ---------- grafik ---------- */
+function bars(svg,vals,o={}){
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w)return;
+  const p={l:34,r:6,t:10,b:22},lim=o.th||0;
+  let mx=Math.max(...vals,lim)*1.12,mn=Math.min(0,...vals)*1.12;if(mx===mn)mx=mn+1;
+  const y=v=>p.t+(mx-v)/(mx-mn)*(h-p.t-p.b),bw=(w-p.l-p.r)/vals.length;
+  let s='';const step=mx>150?50:mx>60?20:10;
+  for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step)s+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-4}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  vals.forEach((v,i)=>{const hi=o.th&&v>o.th,c=o.sel===i?'var(--ink)':hi?'var(--warn)':'var(--em)';
+    s+=`<rect data-i="${i}" x="${p.l+i*bw+bw*.12}" y="${Math.min(y(v),y(0))}" width="${Math.max(1,bw*.76)}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${c}" style="cursor:${o.pick?'pointer':'default'}"/>`});
+  if(o.th)s+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(o.th)}" y2="${y(o.th)}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4"/><text x="${p.l+4}" y="${y(o.th)-5}" style="fill:var(--warn);font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px">batas ${o.th}</text>`;
+  const lb=o.labels||[];const every=Math.ceil(lb.length/(w/60));
+  lb.forEach((t,i)=>{if(i%every===0||i===lb.length-1&&lb.length<=12)s+=`<text x="${p.l+i*bw+bw/2}" y="${h-6}" text-anchor="middle">${esc(t)}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+}
+function line(svg,vals){
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w)return;
+  const p={l:38,r:6,t:10,b:20},mx=Math.max(0.4,...vals),mn=Math.min(0,...vals);
+  const x=i=>p.l+i*(w-p.l-p.r)/(vals.length-1),y=v=>p.t+(mx-v)/(mx-mn)*(h-p.t-p.b);
+  let s='';[0,0.1,0.2,0.3,0.4].forEach(v=>{if(v<=mx)s+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-4}" y="${y(v)+4}" text-anchor="end">${F(v,1)}</text>`});
+  s+=`<polyline fill="none" stroke="var(--em)" stroke-width="2.5" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+  s+=`<circle cx="${x(vals.length-1)}" cy="${y(vals.at(-1))}" r="4" fill="var(--ink)"/><text x="${w-p.r}" y="${h-4}" text-anchor="end">hari ini ${F(vals.at(-1),2)}%</text><text x="${p.l}" y="${h-4}">60 hari lalu</text>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+}
+const hbars=(el,rows,unit='')=>{const mx=Math.max(...rows.map(r=>Math.abs(r[1])))||1;el.innerHTML=rows.map(r=>`<div class="r"><span>${esc(r[0])}</span><span class="t"><i class="${r[2]||''}" style="width:${Math.abs(r[1])/mx*100}%"></i></span><b>${r[3]??F(r[1])+unit}</b></div>`).join('')};
+
+/* ---------- render ---------- */
+function sigHTML(){const n=net()[51],t=th(),al=n>t;
+  return `<div style="text-align:center"><div class="sig" style="justify-content:center"><span class="chip ${al?'wa':'ok'}" style="font-size:15px;padding:7px 14px">${al?'Waspada':'Normal'}</span></div><p style="margin:10px auto 0;color:#fff">${al?`Penduduk membeli <b>US$${F(n)} juta</b> bersih, melewati batas wajar US$${t} juta.`:`Pembelian bersih <b>US$${F(n)} juta</b>, masih di bawah batas wajar US$${t} juta.`}</p></div>`}
+function gauge(){const n=net()[51],t=th(),al=n>t,mx=t*2.2,v=Math.min(n,mx)/mx;
+  const cx=120,cy=120,r=96,pt=f=>[cx-r*Math.cos(Math.PI*f),cy-r*Math.sin(Math.PI*f)];
+  const arc=(f0,f1,c,w)=>{const[a,b]=pt(f0),[c2,d]=pt(f1);return `<path d="M${a} ${b}A${r} ${r} 0 0 1 ${c2} ${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const tf=t/mx,[tx,ty]=pt(tf);
+  $('#gauge').innerHTML=arc(0,1,'rgba(255,255,255,.14)',18)+arc(0,Math.max(v,.01),al?'#ff7a6e':'#4fdca5',18)
+   +`<circle cx="${tx}" cy="${ty}" r="5" fill="#fff"/><text x="${tx}" y="${ty-14}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">batas ${t}</text>`
+   +`<text x="120" y="104" text-anchor="middle" style="fill:#fff;font-size:40px;font-weight:800">${F(n)}</text><text x="120" y="128" text-anchor="middle" style="fill:#cfe7dc;font-size:13px">juta US$ pekan ini</text>`;
+  $('#gcard').classList.toggle('al',al);}
+function renderSig(){
+  $$('.wkLbl').forEach(e=>e.textContent=wkTxt(51));
+  $('#homeSig').innerHTML=sigHTML();gauge();
+  const n=net()[51],t=th(),al=n>t,f=fx()[51],two=al&&f>FXTH;
+  const wk=wkTxt(51),x=Math.round(n/t*10)/10;
+  $('#sigCard').innerHTML=`<div class="lbl">Pekan ${wk}</div><div class="sig" style="margin:6px 0 10px"><span class="big" style="${al?'color:#ff6a93':'color:#3fd69b'}">${al?'Waspada':'Normal'}</span></div>
+   <p style="font-size:17px;margin:0">${al?`Penduduk membeli dolar digital bersih <b>US$${F(n)} juta</b>, ${x>=1.5?'sekitar '+F(x,1)+' kali':'di atas'} batas wajar. `:`Pembelian dolar digital bersih <b>US$${F(n)} juta</b>, masih dalam batas wajar. `}${two?'Pada pekan yang sama investor asing juga menjual saham, jadi tekanan pada rupiah datang dari dua arah.':al?'Investor asing relatif tenang, tekanan datang dari penduduk.':f>FXTH?'Tekanan saat ini datang dari investor asing di bursa saham.':'Investor asing juga tenang.'}</p>`;
+  $('#nowK').textContent=F(n)+' jt US$';$('#thK').textContent=t+' jt US$';$('#nowK').style.color=al?'var(--warn)':'';
+  $('#fxK').textContent=F(f)+' jt US$';$('#fxS').textContent=f>FXTH?'Di atas batas '+FXTH:'Di bawah batas '+FXTH;
+  $('#cmpK').textContent='27 dari 28 pelapor';
+  $$('.scen').forEach(g=>g.innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}" class="${S.sc===k?'on':''}">${v.lbl}</button>`).join(''));
+  $('#kV').textContent=F(S.k,1);$('#thV').textContent=t;$('#kR').value=S.k;
+  $('#hitV').textContent=net().filter(v=>v>t).length+' pekan di atas ambang dalam 52 pekan';
+  renderTwo();drawAll();renderComp();
+}
+function renderComp(){const c=comp(S.sel);$('#selWk').textContent=wkTxt(S.sel);
+  hbars($('#comp'),[['Beli dengan rupiah',c.buy],['Jual ke rupiah',c.sell,'k'],['Penarikan ke luar',c.out],['Setoran dari luar',c.inn,'k'],['Arus bersih',c.n,c.n>th()?'p':'']])}
+function drawAll(){
+  const n=net();bars($('#biCh'),n,{th:th(),sel:S.sel,pick:1,labels:W.map(dl)});
+  bars($('#homeCh'),n.slice(40),{th:th(),labels:W.slice(40).map(dl)});
+  line($('#premCh'),prem());
+  bars($('#pubCh'),PUB.map(r=>r[1]),{labels:PUB.map(r=>r[0])});
+}
+function renderTwo(){const n=net(),f=fx(),t=th();
+  let rows='<thead><tr><th>Pekan</th><th class="n">Jual bersih asing, juta US$</th><th class="n">Arus bersih stablecoin, juta US$</th><th>Jalur tertekan</th></tr></thead><tbody>';
+  for(let i=44;i<52;i++){const a=f[i]>FXTH,b=n[i]>t,k=a&&b?'<span class="chip wa">Dua jalur</span>':a?'<span class="chip lt">Asing</span>':b?'<span class="chip lt">Penduduk</span>':'<span class="chip nt">Tenang</span>';
+    rows+=`<tr><td>${wkTxt(i)}</td><td class="n" style="${a?'color:var(--warn);font-weight:700':''}">${F(f[i])}</td><td class="n" style="${b?'color:var(--warn);font-weight:700':''}">${F(n[i])}</td><td>${k}</td></tr>`}
+  $('#twoTbl').innerHTML=rows+'</tbody>';
+  const a=f[51]>FXTH,b=n[51]>t;
+  $('#twoVerdict').innerHTML=a&&b?'<b>Pekan terakhir: dua jalur.</b> Arus jual asing dan pembelian stablecoin penduduk melewati ambang bersamaan. Analis dapat mengusulkan intervensi valas spot dan DNDF yang lebih besar sejak awal serta komunikasi lebih dini.':a?'<b>Pekan terakhir: satu jalur.</b> Tekanan datang dari arus portofolio asing. Jalur stablecoin penduduk tenang, sehingga perhatian dapat dipusatkan pada arus asing.':b?'<b>Pekan terakhir: jalur penduduk.</b> Pembelian stablecoin melewati ambang walau arus asing tenang.':'<b>Pekan terakhir: tenang.</b> Kedua jalur di bawah ambang.';
+}
+/* rincian B2 */
+function renderRinci(){const c=comp(51),tot=c.buy+c.out;
+  hbars($('#rcCoin'),[['USDT',tot*.86],['USDC',tot*.12],['Lainnya',tot*.02]].map(r=>[r[0],r[1],'',F(r[1])+' jt']));
+  hbars($('#rcDest'),[['Dompet pribadi',c.out*.41],['Bursa luar negeri',c.out*.37],['PAKD lain',c.out*.14],['Tak teridentifikasi',c.out*.08,'k']].map(r=>[r[0],r[1],r[2],F(r[1])+' jt']));
+  hbars($('#rcVal'),[['< US$1.000',tot*.18],['US$1.000–10.000',tot*.39],['> US$10.000',tot*.43]].map(r=>[r[0],r[1],'',F(r[1])+' jt']));
+  const D=[['Dompet pribadi',[41820,6210,388]],['Bursa luar negeri',[12904,3880,612]],['PAKD lain',[9150,1420,57]],['Tak teridentifikasi',[7340,215,6]]];
+  $('#rcTbl').innerHTML='<thead><tr><th>Tujuan</th><th class="n">&lt; US$1.000</th><th class="n">US$1.000–10.000</th><th class="n">&gt; US$10.000</th></tr></thead><tbody>'+D.map(r=>`<tr><td>${r[0]}</td>${r[1].map(v=>`<td class="n">${v<10?'<span class="chip nt" title="Kurang dari 10 pengguna">disembunyikan</span>':F(v)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+/* rekonsiliasi B4 */
+const REC=[['Beli dengan rupiah',31.4,33.0,null],['Jual ke rupiah',29.8,31.1,null],['Penarikan ke luar negeri',12.6,13.9,61.2],['Setoran dari luar negeri',11.9,13.2,62.0]];
+function renderRecon(){
+  if(!S.carf){$('#recon').innerHTML=`<div class="pk-box"><b>Menunggu agregat CARF.</b> Lapis kedua belum tersedia. Buka <a href="#djp">halaman DJP</a> dan unggah agregat tahun data 2026 untuk melengkapi rekonsiliasi.</div>
+    <div class="card" style="margin-top:14px"><h3>Yang sudah tersedia</h3><table class="stack"><thead><tr><th>Arah</th><th class="n">Laporan PAKD</th><th class="n">Estimasi rantai blok</th></tr></thead><tbody>${REC.map(r=>`<tr><td>${r[0]}</td><td class="n">${F(r[1],1)}</td><td class="n">${r[3]?F(r[3],1):'tidak berlaku'}</td></tr>`).join('')}</tbody></table></div>`;return}
+  const cov=(REC[0][1]+REC[1][1])/(REC[0][2]+REC[1][2]),covX=(REC[2][1]+REC[3][1])/(REC[2][3]+REC[3][3]);
+  $('#recon').innerHTML=`<div class="grid"><div class="card blk"><div class="lbl">Rasio cakupan PAKD terhadap CARF, transaksi rupiah</div><div class="kpi">${F(cov*100,0)}%</div></div><div class="card blk"><div class="lbl">Rasio cakupan PAKD terhadap estimasi rantai blok, transfer lintas batas</div><div class="kpi">${F(covX*100,0)}%</div></div></div>
+   <div class="card" style="margin-top:14px"><table class="stack"><thead><tr><th>Arah</th><th class="n">Laporan PAKD</th><th class="n">Agregat CARF</th><th class="n">Estimasi rantai blok</th><th class="n">Selisih PAKD–CARF</th></tr></thead><tbody>${REC.map(r=>`<tr><td>${r[0]}</td><td class="n">${F(r[1],1)}</td><td class="n">${F(r[2],1)}</td><td class="n">${r[3]?F(r[3],1):'tidak berlaku'}</td><td class="n">${F((r[1]-r[2])/r[2]*100,1)}%</td></tr>`).join('')}</tbody></table>
+   <p class="note">Selisih dengan rantai blok besar karena CARF tahun data 2026 dan laporan PAKD belum menangkap transaksi penduduk di platform luar negeri. Selama itu, hasilnya disebut statistik arus PAKD, belum statistik nasional. Semua angka ilustrasi.</p></div>`;
+}
+/* statistik bulanan B6 */
+const DR=[['Pembelian stablecoin dengan rupiah','2.710','2.540'],['Penjualan stablecoin ke rupiah','2.580','2.470'],['Penarikan ke luar negeri','1.090','1.010'],['Setoran dari luar negeri','1.030','990'],['Arus bersih','190','70'],['Jumlah pengguna unik (ribu)','1.240','1.190']];
+function renderDraft(){$('#drTbl').innerHTML='<thead><tr><th>Pos, juta US$</th><th class="n">April 2027</th><th class="n">Maret 2027</th></tr></thead><tbody>'+DR.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')+'</tbody>';
+  const ok=['#ck1','#ck2','#ck3'].every(s=>$(s).checked);$('#pubBtn').disabled=!ok||S.pub;$('#pubSt').textContent=S.pub?'Sudah terbit di halaman publik':ok?'Siap terbit':'Centang ketiga pemeriksaan';}
+/* publik */
+const PUB=[['Jan',110.3],['Feb',117.6],['Mar',61.9],['Apr',86.3],['Mei',73.3],['Jun',62.7],['Jul',132.4],['Agu',221.4],['Sep',180.7],['Okt',172.9],['Nov',44.5],['Des',123.2]];
+function renderPub(){$('#relBox').innerHTML=S.pub?`<div class="hero"><div class="band"><div class="lbl" style="color:#fff">Terbitan terbaru · Statistik arus PAKD April 2027 (simulasi)</div><div class="kpi" style="margin:8px 0">190 juta US$</div><div>Arus masuk bersih stablecoin dolar ke penduduk lewat 28 PAKD, naik dari 70 juta US$ pada Maret.</div></div><div><table class="stack"><thead><tr><th>Pos</th><th class="n">Apr 2027</th></tr></thead><tbody>${DR.slice(0,4).map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}</tbody></table><p class="note">Statistik arus PAKD, belum statistik nasional.</p></div></div>`
+  :`<div class="pk-box"><b>Statistik SAKSI pertama dijadwalkan terbit sebelum 30 Juni 2027.</b> Di prototipe ini, terbitkan dari <a href="#bi-statistik">layar statistik bulanan BI</a> untuk melihat hasilnya di sini.</div>`}
+
+/* ---------- PAKD ---------- */
+const COINS=['USDT','USDC','Lainnya'],DIRS=['Beli dengan rupiah','Jual ke rupiah','Setoran dari luar platform','Penarikan ke luar platform'],DEST=['—','Dompet pribadi','Bursa luar negeri','PAKD lain','Tidak teridentifikasi'],VALS=['< US$1.000','US$1.000–10.000','> US$10.000'];
+const COLS=['Stablecoin','Arah','Tujuan/asal','Kelompok nilai','Jumlah transaksi','Nilai (ribu US$)','Nilai (juta Rp)','Pengguna unik'];
+const GOOD=[['USDT',DIRS[0],'—',VALS[0],18420,6120,112600,9310],['USDT',DIRS[0],'—',VALS[1],3210,10850,199600,2140],['USDT',DIRS[0],'—',VALS[2],412,14300,263100,188],['USDT',DIRS[1],'—',VALS[0],15100,5020,92400,8020],['USDT',DIRS[1],'—',VALS[1],2440,8210,151000,1690],['USDT',DIRS[1],'—',VALS[2],280,9900,182200,131],['USDT',DIRS[3],'Bursa luar negeri',VALS[2],95,4100,'',41],['USDT',DIRS[3],'Dompet pribadi',VALS[1],610,2300,'',402],['USDC',DIRS[0],'—',VALS[1],310,980,18000,244],['USDT',DIRS[2],'Bursa luar negeri',VALS[2],60,2600,'',7]];
+let rows=GOOD.map(r=>[...r]);
+const sel=(arr,v,ci,ri)=>`<select data-r="${ri}" data-c="${ci}" aria-label="${COLS[ci]} baris ${ri+1}">${arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+function renderForm(){
+  $('#frm').innerHTML='<thead><tr><th>#</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'<th></th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${sel(COINS,r[0],0,i)}</td><td>${sel(DIRS,r[1],1,i)}</td><td>${sel(DEST,r[2],2,i)}</td><td>${sel(VALS,r[3],3,i)}</td>${[4,5,6,7].map(c=>`<td><input inputmode="decimal" data-r="${i}" data-c="${c}" value="${esc(r[c])}" aria-label="${COLS[c]} baris ${i+1}"></td>`).join('')}<td><button class="b alt" data-del="${i}" aria-label="Hapus baris ${i+1}" style="padding:6px 10px">×</button></td></tr>`).join('')+'</tbody>';
+  $('#sendBtn').disabled=true;$('#valOut').innerHTML='';$('#preview').innerHTML='';
+}
+const num=v=>v===''||v==null?NaN:Number(String(v).replace(/\./g,'').replace(',','.'));
+function validate(){
+  const E=[],Wn=[];$$('#frm input').forEach(i=>i.classList.remove('err'));
+  const mark=(r,c)=>{const e=$(`#frm input[data-r="${r}"][data-c="${c}"]`);if(e)e.classList.add('err')};
+  if(!rows.length)E.push('Laporan kosong.');
+  rows.forEach((r,i)=>{const L='Baris '+(i+1)+': ';
+    [4,5,7].forEach(c=>{const v=num(r[c]);if(String(r[c]).trim()===''){E.push(L+COLS[c]+' kosong.');mark(i,c)}else if(isNaN(v)){E.push(L+COLS[c]+' bukan angka.');mark(i,c)}else if(v<0){E.push(L+COLS[c]+' bernilai negatif.');mark(i,c)}});
+    const rp=String(r[6]).trim(),isRp=r[1]===DIRS[0]||r[1]===DIRS[1];
+    if(isRp&&rp===''){E.push(L+'nilai rupiah wajib untuk beli dan jual terhadap rupiah.');mark(i,6)}
+    if(isRp&&rp!==''&&num(rp)<0){E.push(L+'nilai rupiah negatif.');mark(i,6)}
+    if(!isRp&&rp!==''){Wn.push(L+'nilai rupiah diisi untuk transfer, akan diabaikan.');mark(i,6)}
+    if(isRp&&r[2]!=='—')Wn.push(L+'tujuan/asal tidak berlaku untuk transaksi rupiah.');
+    if(!isRp&&r[2]==='—'){E.push(L+'tujuan/asal wajib untuk setoran dan penarikan.')}
+    const ref=GOOD.find(g=>g[0]===r[0]&&g[1]===r[1]&&g[2]===r[2]&&g[3]===r[3]);
+    if(ref&&num(r[5])>3*ref[5]){Wn.push(L+'nilai '+F(num(r[5]))+' ribu US$ lebih dari 3 kali pekan lalu ('+F(ref[5])+'). Mohon konfirmasi.');mark(i,5)}
+    if(num(r[7])>0&&num(r[7])<10)Wn.push(L+'kurang dari 10 pengguna unik, sel akan disembunyikan dari publikasi.');
+  });
+  const keys=rows.map(r=>r.slice(0,4).join('|'));keys.forEach((k,i)=>{if(keys.indexOf(k)!==i)E.push('Baris '+(i+1)+': kombinasi kategori sama dengan baris '+(keys.indexOf(k)+1)+'.')});
+  const sum=d=>rows.filter(r=>r[1]===d).reduce((a,r)=>a+(num(r[5])||0),0);
+  const b=sum(DIRS[0]),s=sum(DIRS[1]),inn=sum(DIRS[2]),o=sum(DIRS[3]);
+  $('#preview').innerHTML=`<div class="card" style="margin-top:10px"><div class="lbl">Pratinjau ringkasan, ribu US$</div><div class="bars" id="pv"></div></div>`;
+  hbars($('#pv'),[['Beli',b],['Jual',s,'k'],['Penarikan ke luar',o],['Setoran dari luar',inn,'k'],['Arus bersih PAKD-07',(b-s)+(o-inn),'p']]);
+  $('#valOut').innerHTML=(E.length?E.map(e=>`<li class="e">Galat · ${esc(e)}</li>`).join(''):`<li class="o">Lolos validasi. ${Wn.length?Wn.length+' peringatan perlu dibaca sebelum mengirim.':'Tidak ada peringatan.'}</li>`)+Wn.map(w=>`<li class="w">Peringatan · ${esc(w)}</li>`).join('');
+  $('#sendBtn').disabled=E.length>0||S.pakdSent;
+  if(E.length)toast(E.length+' galat ditemukan, laporan dikembalikan untuk diperbaiki');
+}
+function renderP1(){
+  const H=[['30 Nov–6 Des','Diterima','ok'],['23–29 Nov','Diterima','ok'],['16–22 Nov','Ditolak lalu diperbaiki','lt'],['9–15 Nov','Diterima','ok']];
+  $('#p1Tbl').innerHTML='<thead><tr><th>Pekan</th><th>Status</th></tr></thead><tbody>'+H.map(h=>`<tr><td>${h[0]}</td><td><span class="chip ${h[2]}">${h[1]}</span></td></tr>`).join('')+'</tbody>';
+  $('#curSt').innerHTML=S.pakdSent?'<span class="chip ok">Diterima · tanda terima LLD-SAKSI-2026-W50-PAKD07</span>':'<span class="chip lt">Belum dikirim</span>';
+  $('#p4').innerHTML=S.carf?`<p>Tahun data 2026, transaksi beli dan jual terhadap rupiah milik PAKD-07 saja.</p><table class="stack"><thead><tr><th>Sumber</th><th class="n">Miliar US$</th></tr></thead><tbody><tr><td>Total laporan mingguan PAKD-07</td><td class="n">2,31</td></tr><tr><td>Agregat CARF PAKD-07</td><td class="n">2,38</td></tr><tr><td>Selisih</td><td class="n" style="color:var(--warn);font-weight:700">−2,9%</td></tr></tbody></table><label for="p4t" class="lbl" style="display:block;margin-top:10px">Penjelasan selisih</label><textarea id="p4t" placeholder="Misalnya selisih kurs penutupan atau transaksi akhir tahun yang dilaporkan pekan berikutnya"></textarea><div class="row"><button class="b" id="p4b">Kirim penjelasan</button></div><p class="note">Angka PAKD lain tidak pernah ditampilkan.</p>`
+  :'<p class="note">Umpan balik muncul setelah DJP mengunggah agregat CARF tahun data 2026 (paling cepat Mei 2027). Coba unggah di <a href="#djp">halaman DJP</a>.</p>';
+}
+
+/* ---------- OJK ---------- */
+const PK=Array.from({length:28},(_,i)=>'PAKD-'+String(i+1).padStart(2,'0'));
+const ST0=PK.map(p=>p==='PAKD-13'||p==='PAKD-22'?'Terlambat':p==='PAKD-19'?'Ditolak':'Tepat waktu');
+const SENT1=new Set(['01','02','03','04','05','06','08','09','10','11','12','14','15','16','17','18','20','21','24','25','27'].map(x=>'PAKD-'+x));
+let per=0,cur=null;
+const stOf=i=>per===0?ST0[i]:(SENT1.has(PK[i])||(PK[i]==='PAKD-07'&&S.pakdSent)?'Terkirim':'Belum');
+const cls={'Tepat waktu':'ok','Terkirim':'ok','Terlambat':'lt','Ditolak':'wa','Belum':'nt'};
+function renderOJK(){
+  const st=PK.map((_,i)=>stOf(i)),cnt={};st.forEach(s=>cnt[s]=(cnt[s]||0)+1);
+  $('#ojkSum').innerHTML=Object.entries(cnt).map(([k,v])=>`<span class="chip ${cls[k]}">${k} ${v}</span>`).join('')+(per===1?'<span class="lbl">Tenggat Rabu 16 Des 2026</span>':'');
+  $('#ojkGrid').innerHTML=PK.map((p,i)=>`<button data-pk="${i}"><b>${p}</b><span class="chip ${cls[st[i]]}">${st[i]}</span></button>`).join('');
+  if(cur!==null)renderProf(cur);
+}
+function renderProf(i){cur=i;const p=PK[i];seed=i*131+7;
+  const hist=Array.from({length:8},(_,k)=>k===7?ST0[i]:(rnd()<.1?'Terlambat':'Tepat waktu'));
+  const cl=S.claims.filter(c=>c.p===p);
+  $('#ojkProf').innerHTML=`<h3>Profil pelaporan ${p}</h3><div class="lbl">Delapan pekan terakhir, terlama di kiri</div><div class="dots" style="margin:8px 0">${hist.map(h=>`<i title="${h}" style="background:var(--${h==='Tepat waktu'?'em':h==='Ditolak'?'warn':'pk'})"></i>`).join('')}</div>
+   <p class="note">${hist.filter(h=>h!=='Tepat waktu').length} dari 8 pekan bermasalah. Data transaksi tidak ditampilkan ke OJK di layar ini, hanya kepatuhan.</p>
+   <label for="clT" class="lbl">Permintaan klarifikasi</label><textarea id="clT">Mohon penjelasan atas keterlambatan atau penolakan laporan pekan 30 Nov–6 Des 2026.</textarea>
+   <div class="row"><button class="b" id="clB">Kirim permintaan klarifikasi</button></div>
+   <ol class="log">${cl.map(c=>`<li>${esc(c.t)} · ${esc(c.m)}</li>`).join('')||'<li>Belum ada catatan klarifikasi.</li>'}</ol>
+   <p class="note">Tindak lanjut pengawasan tetap mengikuti kewenangan dan prosedur OJK.</p>`}
+
+/* ---------- DJP ---------- */
+function renderDJP(){$('#carfTbl').innerHTML='<thead><tr><th>Pos agregat CARF, tahun data 2026</th><th class="n">Miliar US$</th><th class="n">Jumlah pelapor</th></tr></thead><tbody>'+REC.map(r=>`<tr><td>${r[0]}</td><td class="n">${F(r[2],1)}</td><td class="n">28</td></tr>`).join('')+'</tbody>';
+  $('#carfBtn').disabled=S.carf;$('#carfSt').textContent=S.carf?'Terunggah, dipakai di rekonsiliasi BI dan umpan balik PAKD':'';}
+
+/* ---------- routing ---------- */
+const ROUTES=['beranda','bi','bi-rincian','bi-dua-jalur','bi-rekonsiliasi','bi-statistik','pakd','ojk','djp','publik'];
+function route(){let h=location.hash.slice(1);if(!ROUTES.includes(h))h='beranda';
+  const top=h.startsWith('bi')?'bi':h;
+  $$('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===top));
+  $$('.navx a').forEach(a=>a.classList.toggle('on',a.dataset.r===top));
+  $$('#biSub a').forEach(a=>a.classList.toggle('on',a.dataset.s===h));
+  $$('[data-p]').forEach(d=>{if(d.closest('#ojkPer'))return;d.style.display=d.dataset.p===h?'':'none'});
+  if(h==='bi-rincian')renderRinci();if(h==='bi-rekonsiliasi')renderRecon();if(h==='bi-statistik')renderDraft();
+  if(h==='pakd')renderP1();if(h==='ojk')renderOJK();if(h==='djp')renderDJP();if(h==='publik')renderPub();
+  requestAnimationFrame(drawAll);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target;
+  const sc=t.closest('[data-sc]');if(sc){S.sc=sc.dataset.sc;S.sel=51;renderSig();renderRinci();toast('Skenario: '+SC[S.sc].lbl);return}
+  if(t.closest('#biCh rect')){S.sel=+t.dataset.i;renderComp();drawAll();return}
+  const dp=t.closest('[data-del]');if(dp){rows.splice(+dp.dataset.del,1);renderForm();return}
+  const pk=t.closest('[data-pk]');if(pk){renderProf(+pk.dataset.pk);$('#ojkProf').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const pr=t.closest('#ojkPer button');if(pr){per=+pr.dataset.p;$$('#ojkPer button').forEach(b=>b.classList.toggle('on',b===pr));renderOJK();return}
+  if(t.id==='clB'){const p=PK[cur];S.claims.push({p,t:nowStamp(),m:$('#clT').value.trim()||'Permintaan klarifikasi'});renderProf(cur);toast('Permintaan klarifikasi dikirim ke '+p);return}
+  if(t.id==='p4b'){toast('Penjelasan selisih terkirim ke BI');$('#p4t').value='';return}
+});
+$('#kR').addEventListener('input',e=>{S.k=+e.target.value;renderSig()});
+$('#saveTh').addEventListener('click',()=>{S.thLog.unshift(`${nowStamp()} · ambang ${th()} juta US$ (k = ${F(S.k,1)})`);$('#thLog').innerHTML=S.thLog.map(x=>`<li>${esc(x)}</li>`).join('');toast('Ambang disimpan')});
+$('#confirmSig').addEventListener('click',()=>{const al=net()[51]>th(),two=al&&fx()[51]>FXTH;S.thLog.unshift(`${nowStamp()} · penilaian pekan ${wkTxt(51)}: ${al?(two?'waspada, dua jalur':'waspada, jalur penduduk'):'normal'}. Diteruskan sebagai masukan rapat.`);$('#thLog').innerHTML=S.thLog.map(x=>`<li>${esc(x)}</li>`).join('');toast('Penilaian dicatat')});
+$('#frm').addEventListener('change',e=>{const r=e.target.dataset.r,c=e.target.dataset.c;if(r==null)return;rows[r][c]=e.target.value;$('#sendBtn').disabled=true});
+$('#frm').addEventListener('input',e=>{const r=e.target.dataset.r,c=e.target.dataset.c;if(r==null)return;rows[r][c]=e.target.value;$('#sendBtn').disabled=true});
+$('#fillOk').addEventListener('click',()=>{rows=GOOD.map(r=>[...r]);renderForm();toast('Contoh laporan benar dimuat')});
+$('#fillBad').addEventListener('click',()=>{rows=GOOD.map(r=>[...r]);rows[0][5]=61200;rows[3][4]='';rows[6][5]=-4100;rows[7][6]=42300;renderForm();toast('Contoh bergalat dimuat, tekan Validasi')});
+$('#addRow').addEventListener('click',()=>{rows.push(['USDT',DIRS[0],'—',VALS[0],'','','','']);renderForm()});
+const tplCsv=()=>[COLS.join(';'),...rows.map(r=>r.join(';'))].join('\n');
+$('#copyTpl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tplCsv());toast('Templat CSV disalin')}catch(_){toast('Penyalinan ditolak peramban')}});
+$('#csvIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();const ln=txt.trim().split(/\r?\n/).slice(1);
+  rows=ln.map(l=>{const c=l.split(/[;,\t]/).map(x=>x.trim());while(c.length<8)c.push('');return c.slice(0,8)});renderForm();toast(rows.length+' baris dimuat dari '+f.name);e.target.value=''});
+$('#valBtn').addEventListener('click',validate);
+$('#sendBtn').addEventListener('click',()=>{S.pakdSent=true;$('#sendBtn').disabled=true;renderP1();toast('Laporan diterima. Tanda terima LLD-SAKSI-2026-W50-PAKD07');$('#curSt').scrollIntoView({behavior:'smooth',block:'center'})});
+['#ck1','#ck2','#ck3'].forEach(s=>$(s).addEventListener('change',renderDraft));
+$('#pubBtn').addEventListener('click',()=>{S.pub=true;renderDraft();toast('Statistik April 2027 terbit. Lihat di Statistik publik')});
+$('#carfBtn').addEventListener('click',()=>{S.carf=true;$('#carfLog').innerHTML=`<li>${nowStamp()} · Agregat CARF tahun data 2026, 4 pos, 28 pelapor. Status diterima.</li>`;renderDJP();toast('Agregat CARF terunggah')});
+$('#cpCsv').addEventListener('click',async()=>{const c='bulan;arus_bersih_juta_usd\n'+PUB.map(r=>'2025-'+r[0]+';'+String(r[1]).replace('.',',')).join('\n');try{await navigator.clipboard.writeText(c);toast('Tabel disalin')}catch(_){toast('Penyalinan ditolak peramban')}});
+const ro=new ResizeObserver(()=>drawAll());$$('svg.ch').forEach(s=>ro.observe(s));
+window.addEventListener('hashchange',route);
+
+renderForm();renderSig();renderRinci();renderDraft();route();
+}
+</script>
+</body>
+</html>
